@@ -42,6 +42,15 @@ def build_stt(cfg: AgentConfig):
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),
         )
+    if cfg.stt_provider == "groq":
+        from pipecat.services.groq.stt import GroqSTTService
+
+        return GroqSTTService(
+            api_key=cfg.api_key("groq"),
+            settings=GroqSTTService.Settings(
+                **_drop_empty(model=model, language=_language(cfg.language))
+            ),
+        )
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
 
 
@@ -65,6 +74,13 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         return AnthropicLLMService(
             api_key=cfg.api_key("anthropic"),
             settings=AnthropicLLMService.Settings(**common),
+        )
+    if cfg.llm_provider == "google":
+        from pipecat.services.google.llm import GoogleLLMService
+
+        return GoogleLLMService(
+            api_key=cfg.api_key("google"),
+            settings=GoogleLLMService.Settings(**common),
         )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 
